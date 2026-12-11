@@ -33,6 +33,7 @@
 - [常见问题](#常见问题)
 - [内置参考资料](#内置参考资料)
 - [与上游同步](#与上游同步)
+- [变更说明](CHANGELOG.md)
 - [致谢与许可](#致谢与许可)
 
 ---
@@ -431,7 +432,7 @@ git merge upstream/master
 
 冲突预期只出现在上表那 3 个流程文件 + README / ROADMAP / `.gitignore`；如果上游动了 `chapter-state.mjs` 的状态语义或脚本入参，合并后要顺手复核 `phase3-writing.md` 里 WorkBuddy 那一段。
 
-Roadmap 见 [ROADMAP.md](ROADMAP.md)，变更记录见 [Releases](../../releases)。
+Roadmap 见 [ROADMAP.md](ROADMAP.md)，版本变更与本地安装/验证记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 

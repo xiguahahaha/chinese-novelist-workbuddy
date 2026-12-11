@@ -4,7 +4,7 @@
 >
 > 写作规则本身的功能规划请看[上游 Roadmap](https://github.com/PenglongHuang/chinese-novelist-skill/blob/master/ROADMAP.md)。
 >
-> 变更记录见 [Releases](../../releases)。
+> 变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 已完成
 
