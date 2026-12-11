@@ -58,7 +58,7 @@
 
 ## 这个 fork 改了什么
 
-适配只动了 **3 个流程文件** + README / ROADMAP / `.gitignore`，其余文件与上游 `v2.4.0` 逐字节一致（仓库里少了上游的赞助 banner、个人微信二维码和 `.github/FUNDING.yml`）。
+适配只动了 **3 个流程/说明文件**（`SKILL.md` + 两个 phase 文档）和 README / ROADMAP / `.gitignore`，其余文件与上游 `v2.4.0` 逐字节一致（仓库里少了上游的赞助 banner、个人微信二维码和 `.github/FUNDING.yml`）。
 
 | 改动点 | 上游写法 | 本 fork |
 |--------|----------|---------|
