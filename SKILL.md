@@ -5,7 +5,7 @@ description: |
 metadata:
   trigger: 创作中文小说、分章节故事、长篇小说创作
   source: 基于小说创作最佳实践设计
-  upstream: https://github.com/PenglongHuang/chinese-novelist-skill (v2.3.2)
+  upstream: https://github.com/PenglongHuang/chinese-novelist-skill (v2.4.0)
 license: MIT
 ---
 
@@ -21,11 +21,24 @@ license: MIT
 
 - **中断续写**：自动检测未完成项目，从断点继续创作
 - **自动校验**：创作完成后自动检查字数和质量，不合格自动修复
+- **小说书房**：本地只读阅读工作台（进度、字数走势、审读报告），写作阶段自动在后台启动，给用户一个网址即可
+- **状态机**：章节状态由 `scripts/writing/chapter-state.mjs` 统一提交（加锁 + 原子写回），并行写作不会互相覆盖
 - **并行写作**（可选）：支持子Agent并行写作，通过 `02-写作计划.json` 协调状态
 
 ## 核心流程
 
 进入每个阶段时，先阅读对应的流程文档以获取详细执行指令。
+
+> `{skillBaseDir}` = skill 安装根目录的绝对路径。WorkBuddy 用户级安装为 `~/.workbuddy/skills/chinese-novelist-workbuddy/`，项目级为 `<项目>/.workbuddy/skills/chinese-novelist-workbuddy/`；派生子 Agent 或调用脚本前必须替换成实际绝对路径，禁止写相对路径 `scripts/...`。
+
+### 只读书房入口
+
+书房在创作流程中自动启动（见第三阶段），无需用户提出。当用户主动要求查看已有小说或打开书房时，同样直接启动，不进入创作问答：
+
+- 启动：`node "{skillBaseDir}/scripts/visual/workbench.mjs" --workspace "<作品集合目录>" --detach`（需 Node ≥16，免安装）。必须带 `--detach`：前台进程会阻塞 Agent 的 shell 直到超时。`--workspace` 可省，默认当前目录下的 `.chinese-novelist/`；禁止扫描磁盘寻找作品。后台默认端口 5112，已运行会自动复用并打印地址，发给用户即可，不要重复启动。
+- 红线：页面绝对只读，唯一可写是用户在「设置」里保存工作区偏好；需要停止时只终止本次启动的进程，不按名称杀所有 Node。
+- 页面随文件变化自动更新（SSE），不要轮询；深链接先从 `/api/projects` 取作品 ID，不要用书名猜。
+- WorkBuddy 下：脚本打印的 `http://127.0.0.1:5112/...` 地址直接发给用户即可，内置浏览器预览可打开 localhost；不要在页面前台起进程、也不要反复重启换端口。
 
 ### 第0步：初始化与偏好加载
 
@@ -36,12 +49,12 @@ license: MIT
 通过递进式问答收集创作需求，确定小说定位与标题：
 
 - **核心定位**（必答，Q1-Q3）：题材创意、主角设定、核心冲突 → 详见 [phase1-layer1-core.md](references/flows/phase1-layer1-core.md)
-- **深度定制与规格**（2 次合并提问）：世界观、视角基调、核心主题、读者定位、章节数量、配置确认 → 详见 [phase1-layer2-customize.md](references/flows/phase1-layer2-customize.md)
+- **深度定制与规格**（2 次合并提问）：世界观、视角基调、核心主题、读者定位、章节数量、每章字数、配置确认 → 详见 [phase1-layer2-customize.md](references/flows/phase1-layer2-customize.md)
 - **标题生成**：AI 基于创意元素生成候选标题，用户选择或自定义 → 详见 [phase1-layer3-title.md](references/flows/phase1-layer3-title.md)
 
 ### 第二阶段：规划 + 二次确认
 
-创建项目文件夹（`./chinese-novelist/{timestamp}-{小说名称}/`），生成大纲、人物档案和写作计划JSON，等待用户确认。 → 详见 [phase2-planning.md](references/flows/phase2-planning.md)
+创建项目文件夹（`./.chinese-novelist/{timestamp}-{小说名称}/`），生成大纲、人物档案和写作计划JSON，等待用户确认。 → 详见 [phase2-planning.md](references/flows/phase2-planning.md)
 
 ### 第2.5步：写作模式选择
 
@@ -55,12 +68,10 @@ license: MIT
 ### 第三阶段：疯狂创作（无需用户确认）
 > 切记，一旦进入这个阶段，所有过程都禁止向用户确认。用户就是你的读者，你必须把完整的小说创作完成才能与用户报告
 
+开写第一章前自动启动书房（无需用户提出）：`node "{skillBaseDir}/scripts/visual/workbench.mjs" --workspace <作品集合目录> --detach`，地址发给用户后立即逐章创作，不停不等（失败照常写作）。
+
 根据用户选择的写作模式（串行/并行/Teams）逐章执行创作流程。每章创作前必须读取 `01-大纲.md` 中对应章节的规划信息，严格按大纲创作。支持中断续写。 → 详见 [phase3-writing.md](references/flows/phase3-writing.md)
 
 ### 第四阶段：自动校验与修复（无需用户确认）
 
-全程无需用户介入，自动检查所有章节完成度和字数，不合格章节自动重写（最多3轮）。 → 详见 [phase4-validation.md](references/flows/phase4-validation.md)
-
-## 共享机制
-
-偏好系统、写作计划系统、黄金法则详解、字数检查脚本等跨阶段共享机制。 → 详见 [shared-infrastructure.md](references/flows/shared-infrastructure.md)
+主 Agent 调用脚本检查章节状态和字数，将问题派回原写作 worker 处理，最多3轮；未通过则标记 needs_attention。全程无需用户确认。 → 详见 [phase4-validation.md](references/flows/phase4-validation.md)

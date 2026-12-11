@@ -4,7 +4,7 @@
 
 执行以下步骤：
 
-1. **创建项目文件夹**：`./chinese-novelist/{YYYYMMDD-HHmmss}-{Layer 3 确认的标题}/`（相对当前工作目录，使用用户在 Layer 3 选定的小说标题）
+1. **创建项目文件夹**：`./.chinese-novelist/{YYYYMMDD-HHmmss}-{Layer 3 确认的标题}/`（相对当前工作目录，使用用户在 Layer 3 选定的小说标题）
 2. **生成人物档案**：创建 `00-人物档案.md`，使用 [character-template.md](../guides/character-template.md) 模板，参考 [character-building.md](../guides/character-building.md) 创建主角、反派、配角档案。**人物档案必须详细**：每个角色的性格核心、致命缺陷、说话风格/口头禅、恐惧/弱项、背景故事都要具体到可以直接指导写作的程度
 3. **生成大纲**：创建 `01-大纲.md`，使用 [outline-template.md](../guides/outline-template.md) 模板，参考 [plot-structures.md](../guides/plot-structures.md) 填入完整的章节规划。**大纲必须以人物驱动情节** 参照 `00-人物档案.md`，确保情节服务于人物成长弧线
 3.5. **生成文风基准**：创建 `03-文风基准.md`，包含四部分：
@@ -12,19 +12,19 @@
    - **基准段落**：2 段体现目标文风的正文范例（各 500-800 字）。用户在问答中提供过喜欢的作品片段则直接采用
    - **负面清单**：引用 [chapter-guide.md](../guides/chapter-guide.md)「AI 写作痕迹清除」条目
    - **本书校准段落**：（初始为空，第 1 章完成后由 Phase 3 回填）
-3.7. **创建章节摘要文件**：创建空的 `99-章节摘要.md`，文件头为 `# 章节摘要` 加一行说明“按章保存约 300–500 字摘要：关键事件与后果、人物当前处境、行动条件及未了事项；改稿时更新原章记录”。每章收尾时写入，具体写法见 [chapter-checklist.md](chapter-checklist.md) 阶段 D，大纲文件保持纯规划文档不随进度膨胀
 4. **生成写作计划**：创建 `02-写作计划.json`，基于大纲内容填充，结构如下：
    ```json
    {
      "version": 1,
      "novelName": "[小说名称]",
-     "projectPath": "./chinese-novelist/{timestamp}-[小说名称]",
+     "projectPath": "./.chinese-novelist/{timestamp}-[小说名称]",
      "totalChapters": [章节数],
-     "minWordsPerChapter": 3000,
+     "minWordsPerChapter": [用户确认的每章最低字数],
      "createdAt": "[ISO时间]",
      "updatedAt": "[ISO时间]",
      "status": "planning",
      "writingMode": "[serial|subagent-parallel|agent-teams]",
+     "batchSize": "[仅 subagent-parallel：每批章数，可省略]",
      "chapters": [
        {
          "chapterNumber": 1,
@@ -39,11 +39,19 @@
    }
    ```
 
+   `chapterNumber`、`title` 与大纲章节规划一致；写作计划记录状态、字数和重试次数，章节摘要保存到独立文件。
+
+5. **创建章节摘要文件**：写作计划保存后，调用安装目录的绝对路径：
+   ```bash
+   node "{skillBaseDir}/scripts/writing/init_chapter_summaries.mjs" "{项目目录绝对路径}" --json
+   ```
+   脚本读取写作计划，预建全部 `## 第{XX}章 {标题}` 小节，标题下留空；再次运行只补缺失标题，保留已有内容。退出码：0=成功，1=框架冲突（见 `issues`），2=参数或文件错误。
+
 完成后，执行以下两步：
 
 **1. 展示规划摘要并请求确认**
 
-向用户展示规划摘要（小说名称、总章数、目标字数、主要人物、文风基准来源）并请求确认。
+向用户展示规划摘要（小说名称、总章数、每章最低字数、全书最低字数、主要人物、文风基准来源）并请求确认。
 
 **2. 写作模式选择**（用户确认规划后）
 
@@ -58,6 +66,6 @@ Options:
 ```
 
 用户选择后：
-- 更新 `02-写作计划.json` 的 `writingMode` 字段
+- 更新 `02-写作计划.json` 的 `writingMode` 字段；选「子Agent并行」时用 `AskUserQuestion` 加问一句"每批几章"，把整数写入 `batchSize`（用户跳过/自定义则不写字段）
 - 更新 `status` 为 `"in_progress"`
 - 进入第三阶段：疯狂创作 → 详见 [phase3-writing.md](phase3-writing.md)
