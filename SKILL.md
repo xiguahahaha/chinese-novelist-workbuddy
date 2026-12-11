@@ -5,6 +5,8 @@ description: |
 metadata:
   trigger: 创作中文小说、分章节故事、长篇小说创作
   source: 基于小说创作最佳实践设计
+  upstream: https://github.com/PenglongHuang/chinese-novelist-skill (v2.3.2)
+license: MIT
 ---
 
 # Chinese Novelist: 中文小说创作助手
@@ -46,7 +48,7 @@ metadata:
 规划确认后，选择写作模式：
 - **逐章串行**（`serial`）：主 Agent 自己逐章写，全程无中断
 - **子Agent并行**（`subagent-parallel`）：将章节分成批次，派生子 Agent 并行写作
-- **Agent Teams**（`agent-teams`）：Claude Code 多 Agent 协作模式，Agent 间可通讯（需手动开启）
+- **Agent Teams**（`agent-teams`）：WorkBuddy 多 Agent 协作——Agent 工具的团队模式（`team_name` 组队、`SendMessage` 通讯、按章认领任务）
 
 → 详见 [phase3-writing.md](references/flows/phase3-writing.md)
 

@@ -95,42 +95,51 @@ WHILE 02-写作计划.json 中存在 status != "completed" 的章节:
 
 ## 4. 多 Agent 协作模式（writingMode: "agent-teams"）
 
-**通用描述**：适用于宿主环境提供多 Agent 协作机制的场景（共享任务队列、Agent 间通讯、团队管理），需用户手动开启。**以能力描述为准，具体工具名称随宿主环境而定**——环境中有什么就用什么；不提供这些能力时，回退到「子Agent并行模式」。
+**通用描述**：适用于宿主环境提供多 Agent 协作机制的场景（共享任务队列、Agent 间通讯、团队管理）。**以能力描述为准，具体工具名称随宿主环境而定**——环境中有什么就用什么；不提供这些能力时，回退到「子Agent并行模式」。（WorkBuddy 下直接用 Agent 工具的团队模式：`team_name` 组队、`SendMessage` 实现成员间通讯与任务认领。）
 
-### 主 Agent 流程
-
-```
-1. 用环境提供的团队/任务机制创建协作团队，并为每一章创建一个可认领任务（任务描述含章号）
-2. 派生 3-5 个团队成员，下发成员 prompt 模板
-3. 成员循环（环境工具随宿主而定）:
-   a. 读取共享任务列表中的可用任务
-   b. 认领任务（认领即独占，避免两人写同一章）
-   c. 对该章执行 {skillBaseDir}/references/flows/chapter-checklist.md 的完整流程（阶段 A-D）
-   d. 标记任务完成
-   e. 回到任务列表认领下一章
-4. 所有任务完成后 → 关闭团队 → 进入第四阶段：自动校验
-```
-
-### 团队成员 prompt 模板
+### 主 Agent 流程（WorkBuddy 实现）
 
 ```
-你是一个小说创作团队成员。按团队任务机制认领章节并创作。
+1. 选定团队名 teamName（同一会话内唯一，例如 "novel-team-{timestamp}"）
+2. 并行派生 3-5 个团队成员（每个成员调用一次 Agent 工具）：
+   - subagent_type: "general-purpose"
+   - name:        唯一，例如 writer-1 / writer-2 / writer-3 …（同一团队内不可重名）
+   - team_name:   上面的 teamName（同队成员可用 SendMessage 互相协调）
+   - mode:        "bypassPermissions"（写作全程无需逐次确认）
+   - max_turns:   适当上限（如 40），防止单章失控
+   - prompt:      下方「团队成员 prompt 模板」（把 {skillBaseDir}/{projectPath}/{teamName} 替换为实际值）
+3. 成员按模板循环认领 02-写作计划.json 中的 pending 章节，各自执行 chapter-checklist.md
+   - 认领 = 用 Edit 把该章 status 改为 "in_progress"（改前先重读 JSON，避免覆盖他人改动）
+   - 完成 = status 改 "completed"，写入 wordCount，并按 chapter-checklist.md 阶段 D 更新 99-章节摘要.md
+4. 所有章节均为 completed → 主 Agent 调用「第四阶段：自动校验」
+```
+
+> 若当前环境不提供多 Agent 团队能力，回退到「子Agent并行模式」即可，创作质量不受影响。
+
+### 团队成员 prompt 模板（作为 Agent 工具的 prompt 参数直接下发）
+
+```
+你是一个小说创作团队成员，属于团队「{teamName}」。按团队任务机制认领章节并创作，全程不要向用户确认。
 
 ## 项目信息
 - 项目路径: {projectPath}
 - 逐章清单: {skillBaseDir}/references/flows/chapter-checklist.md（阶段 A-D 不得跳步）
+- 进度与任务队列: {projectPath}/02-写作计划.json（认领 / 完成都改这里）
 
 ## 工作循环
-1. 从共享任务列表认领一个未认领的章节（认领即独占）
-2. 对该章执行逐章清单完整流程
-3. 标记任务完成，认领下一章，直到没有可用任务
+1. 读取 02-写作计划.json，找出一个 status="pending" 且未被他人认领的章节
+2. 用 Edit 工具把该章 status 改为 "in_progress"（改前先重读 JSON，避免覆盖他人改动）
+3. 对该章执行逐章清单完整流程（阶段 A-D），每章开始前必须读取 01-大纲.md 对应章节
+4. 完成后把 status 改为 "completed"，写入 wordCount；并按 chapter-checklist.md 阶段 D 的写法更新 99-章节摘要.md 中本章记录
+5. 认领下一章，直到没有 pending 章节；全部完成后向主 Agent 汇报各章编号、字数、是否通过字数检查
 
 ## 重要约束
 - 不要向用户确认任何事
 - **每章开始前必须读取大纲**，严格按大纲的核心事件和悬念钩子创作
 - 字数必须达到 3000 字以上
-- 只通过团队通讯机制与其他成员协调，禁止写他人已认领的章节
-- 共享文件写入遵守「并行写入协议」
+- 只写自己认领（in_progress）的章节，禁止改他人 in_progress 的章节
+- 共享文件（写作计划 JSON、章节摘要、设定词典）写入遵守「并行写入协议」：只用 Edit 且改前重读，禁止 Bash 整体重写
+- 如需与其他成员协调，用团队通讯（SendMessage 给 team_name 中的成员），不要写他人已认领的章节
 ```
 
 **并发安全**：任务认领的原子独占语义保证一章只被一个成员写；共享文件（写作计划 JSON、章节摘要、设定词典）的写入遵守「并行写入协议」。

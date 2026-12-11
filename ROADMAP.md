@@ -1,28 +1,25 @@
 # Roadmap
 
-> 想法和建议欢迎到 [Discussions](https://github.com/PenglongHuang/chinese-novelist-skill/discussions) 提 —— 你的反馈直接决定优先级。
+> 这里是 **WorkBuddy 适配分支**的路线图：只跟踪与上游不同的部分。
 >
-> 详细变更记录见 [Releases](https://github.com/PenglongHuang/chinese-novelist-skill/releases)。
+> 写作规则本身的功能规划请看[上游 Roadmap](https://github.com/PenglongHuang/chinese-novelist-skill/blob/master/ROADMAP.md)。
+>
+> 变更记录见 [Releases](../../releases)。
 
 ## 已完成
 
-- **v2.3.2** — 优化章节摘要与人物状态承接；放宽机械写作配额，调整去 AI 味、对话与扩充指导，修正示例；字数检查脚本迁移至 Node.js
-
-- **v2.3.1** — 事实账本（fact ledger）规则、量化 AI 味检查、章节检查清单集中化、字数脚本加固
-- **v2.3** — Infistar 赞助商合作、MIT LICENSE / FUNDING / 社区板块
-- **v2.1** — Layer 3 小说标题生成、章首引子七式、修复写作时人物设定丢失、统一项目文件序号
-- **v2.0** — 三层递进式问答、偏好记忆系统、中断续写、三种写作模式、Phase 4 自动校验
-- 文风基准机制（修复跨章节文风漂移）、术语表管理（新概念引入）
-- 每章去 AI 味规则持续强化（「不是…而是…」句式禁止等）
+- **2.3.2-wb.1** — 基于上游 `v2.3.2` 重建，只保留 4 处适配改动
+  - Agent Teams 落到 WorkBuddy Agent 工具（`team_name` / `SendMessage` / `bypassPermissions` / `max_turns`）
+  - 写作模式选择、字数脚本路径改为 `~/.workbuddy/skills/chinese-novelist-workbuddy/`
+  - 补充 `.gitignore`
+  - 重写 README：fork 声明、兼容性矩阵、FAQ、Mermaid 流程图
 
 ## 进行中
 
-- **可视化面板** — 创作过程可视化：进度、字数走势、校验结果一目了然，不再只靠滚动日志
-- **FAQ** — 整理高频问题：安装失败、中断续写不生效、字数不达标、偏好记忆重置等场景的自查清单
-- **短篇模式** — 万字以内的轻量流程：精简问答、压缩校验环节，写短篇不必跑完整长篇管线
-- **仿写模式** — 提供范文或作者风格样本，自动提取文风指纹后按该风格创作
+- **上游跟随** — 上游每发一版，重新套用 4 处适配并重跑一次一致性校验
 
 ## 计划中
 
-- **DSH 插件** — 适配 DeepSeek Harness（DSH），让 DeepSeek 系模型的用户也能直接调用本 Skill 的完整流程
-- **RSI-Novel** — 与 RSI-Novel 的联动探索（具体形态待定）
+- **无 Node 环境的字数校验** — 目前只有 `.mjs` 脚本；若确实有用户环境不带 Node，再评估是否补一个等价实现
+- **实操 FAQ 扩充** — 收集 WorkBuddy 下的真实踩坑：超长上下文、并行写入冲突、偏好重置
+- **多开与并发** — 同一项目同时开两个会话写作的互斥策略
