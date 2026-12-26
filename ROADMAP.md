@@ -8,6 +8,10 @@
 
 ## 已完成
 
+- **2.4.0-wb.2** — 跟随上游 `master`（`2d37dee`，2026-12-19）
+  - 上游交流区由个人微信二维码改为「chinese-novelist 官方吹水群」二维码（`assets/wechat-group-qr.png`）；README 致谢区补上游社区入口与官方群二维码
+  - 合并上游 `master`（`git merge upstream/master`），流程文件与脚本零改动
+
 - **2.4.0-wb.1** — 跟随上游 `v2.4.0`（含 `master` 上的审读分析修复）重建适配
   - Agent Teams 仍落到 WorkBuddy Agent 工具（`team_name` / `SendMessage` / `bypassPermissions` / `max_turns`），并把认领与提交接到上游新的 `chapter-state.mjs` 状态机（加锁 + 原子写回，并行不互相覆盖）
   - 小说书房在 WorkBuddy 下的启动说明补齐：`--detach` 后台起、地址发给用户、内置浏览器预览开 localhost

@@ -5,7 +5,7 @@ description: |
 metadata:
   trigger: 创作中文小说、分章节故事、长篇小说创作
   source: 基于小说创作最佳实践设计
-  upstream: https://github.com/PenglongHuang/chinese-novelist-skill (v2.4.0)
+  upstream: https://github.com/PenglongHuang/chinese-novelist-skill (v2.4.0, 2d37dee)
 license: MIT
 ---
 

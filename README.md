@@ -4,11 +4,11 @@
 
 ### 让 AI 为你写完一整部中文小说
 
-[![Version](https://img.shields.io/badge/version-2.4.0--wb.1-blue)](../../releases)
+[![Version](https://img.shields.io/badge/version-2.4.0--wb.2-blue)](../../releases)
 [![WorkBuddy Skill](https://img.shields.io/badge/WorkBuddy-Skill-blue)](https://www.workbuddy.cn)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-上游版本：[PenglongHuang/chinese-novelist-skill](https://github.com/PenglongHuang/chinese-novelist-skill) · `v2.4.0`（`15b6100`）
+上游版本：[PenglongHuang/chinese-novelist-skill](https://github.com/PenglongHuang/chinese-novelist-skill) · `v2.4.0`（`2d37dee`）
 
 </div>
 
@@ -59,7 +59,7 @@
 
 ## 这个 fork 改了什么
 
-适配只动了 **3 个流程/说明文件**（`SKILL.md` + 两个 phase 文档）和 README / ROADMAP / `.gitignore`，其余文件与上游 `v2.4.0` 逐字节一致（仓库里少了上游的赞助 banner、个人微信二维码和 `.github/FUNDING.yml`）。
+适配只动了 **3 个流程/说明文件**（`SKILL.md` + 两个 phase 文档）和 README / ROADMAP / `.gitignore`；其余上游文件与 `v2.4.0`（`2d37dee`）逐字节一致。本仓库另有自有的 `CHANGELOG.md`、`AI-PROHIBITED.md` 和 `.github/workflows/test.yml`；去掉了上游的赞助 banner 和 `.github/FUNDING.yml`。
 
 | 改动点 | 上游写法 | 本 fork |
 |--------|----------|---------|
@@ -68,7 +68,7 @@
 | **安装目录示例** | `~/.claude/skills/...` | `~/.workbuddy/skills/chinese-novelist-workbuddy/...` |
 | **书房启动** | 通用说明 | 补 WorkBuddy 落法：`--detach` 后台起、地址发给用户、内置浏览器预览开 localhost |
 | **安装方式** | `npx skills add` | 放进 WorkBuddy 技能目录（见下一节） |
-| **上游赞助内容** | Infistar banner / 作者微信 / FUNDING | 移除，避免误导 |
+| **上游赞助与推广** | Infistar banner / `.github/FUNDING.yml` / 个人微信二维码 | banner 与 FUNDING 移除；官方吹水群二维码保留在[致谢区](#致谢与许可)（官方群，非个人渠道） |
 
 适配涉及的流程文件：
 
@@ -416,7 +416,7 @@ Phase 1 的 Layer 2 里提供你喜欢的作品片段，Phase 2 会生成 `03-�
 
 ## 与上游同步
 
-版本号规则：`<上游版本>-wb.<适配版本>`，例如 `2.4.0-wb.1` 表示基于上游 `v2.4.0` 的第 1 次 WorkBuddy 适配。
+版本号规则：`<上游版本>-wb.<适配版本>`，例如 `2.4.0-wb.2` 表示基于上游 `v2.4.0` 的第 2 次 WorkBuddy 适配（`-wb.1` 是首版适配）。
 
 同步用三方合并，不再逐文件手抄：
 
@@ -442,5 +442,11 @@ Roadmap 见 [ROADMAP.md](ROADMAP.md)，版本变更与本地安装/验证记录�
 - 本仓库是其在 WorkBuddy 上的适配分支，写作规则与参考资料均来自原项目
 
 代码与文档以 [MIT](LICENSE) 许可发布，原始版权声明保留在 `LICENSE` 中。示例截图来自上游仓库。
+
+**上游社区**（写作规则、上游功能相关）：[Discussions](https://github.com/PenglongHuang/chinese-novelist-skill/discussions) · [Issues](https://github.com/PenglongHuang/chinese-novelist-skill/issues) · 或扫码加入上游官方吹水群：
+
+<p align="center">
+  <img src="assets/wechat-group-qr.png" width="240" alt="chinese-novelist 官方吹水群二维码"/>
+</p>
 
 关于本 fork 的问题请提到本仓库 [Issues](../../issues)；关于写作规则本身的问题，欢迎回到[上游仓库](https://github.com/PenglongHuang/chinese-novelist-skill)反馈。

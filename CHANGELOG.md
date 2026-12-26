@@ -6,6 +6,32 @@
 
 ---
 
+## 2.4.0-wb.2 — 2026-12-26
+
+### 一、同步上游 `master`（`2d37dee`，2026-12-19）
+
+上游只有 2 个提交、3 个文件：
+
+| 变更 | 说明 |
+|---|---|
+| 交流区二维码更换 | README「交流」区由**作者个人微信二维码**改为**「chinese-novelist 官方吹水群」二维码**（新增 `assets/wechat-group-qr.png`，删除 `assets/wechat-personal-qr.png`） |
+| 合并方式 | `git merge upstream/master`，无流程文件 / 脚本 / 参考资料改动，无适配冲突需要重放 |
+
+### 二、WorkBuddy 适配跟进
+
+- README「致谢与许可」新增「上游社区」入口（Discussions / Issues / 官方吹水群二维码），二维码沿用上游 `assets/wechat-group-qr.png`；fork 自身问题仍走本仓库 Issues
+- 更新「这个 fork 改了什么」：赞助 banner 与 `.github/FUNDING.yml` 仍移除，官方群二维码保留（官方渠道，非个人微信）；补充说明仓库自有文件 `CHANGELOG.md` / `AI-PROHIBITED.md` / `.github/workflows/test.yml`
+- 版本标识：README badge 与 `SKILL.md` 上游基线更新为 `v2.4.0`（`2d37dee`）
+- 合并时已存在的前两次提交（`a3c3b30` CI 测试工作流、`c5b9286` AI-PROHIBITED.md）原样保留
+
+### 三、验证
+
+- `node scripts/visual/tests/run.mjs` 与写作脚本测试（`validate_project` / `init_chapter_summaries`）全绿
+- 与上游 `master` 的差异仍只见适配面（3 个流程/说明文件 + README / ROADMAP / `.gitignore` + 资产替换）
+- 本地技能目录 `~/.workbuddy/skills/chinese-novelist-workbuddy/` 已同步本次改动（README / ROADMAP / CHANGELOG / 群二维码）
+
+---
+
 ## 2.4.0-wb.1 — 2026-12-11
 
 ### 一、同步上游 `v2.4.0`（master `15b6100`，含 11-25 的审读分析修复）
